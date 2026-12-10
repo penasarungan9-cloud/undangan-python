@@ -1,0 +1,27 @@
+# Unit systemd contoh untuk UndanganKita v1 (BELUM dipasang di mana pun).
+# Ganti RUN_USER dan path sesuai server. Tidak butuh venv: hanya stdlib Python 3.
+
+[Unit]
+Description=UndanganKita v1 (platform undangan digital)
+After=network.target
+
+[Service]
+Type=simple
+User=RUN_USER
+Group=RUN_USER
+WorkingDirectory=/srv/undangankita
+Environment=HOST=127.0.0.1
+Environment=PORT=8090
+# Password admin & path DB diambil dari file, bukan ditulis di unit ini.
+EnvironmentFile=-/srv/undangankita/.env
+ExecStart=/usr/bin/python3 app.py serve 8090
+Restart=always
+RestartSec=3
+# Batasi tulis hanya ke folder aplikasi.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ReadWritePaths=/srv/undangankita
+
+[Install]
+WantedBy=multi-user.target

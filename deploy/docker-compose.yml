@@ -1,0 +1,39 @@
+# UndanganKita v1 — satu service, cocok untuk docker compose lokal/VPS maupun
+# "Compose" service di Easypanel.
+# File ini ada di deploy/, jadi context build menunjuk ke folder induk (root app).
+# Versi untuk repo git ada di SIAP-REPO/docker-compose.yml (context: .).
+services:
+  undangan:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    image: undangan-v1:local
+    container_name: undangan-v1
+    # Hidup lagi otomatis setelah reboot/crash, tapi tidak loop kalau di-stop manual.
+    restart: unless-stopped
+    # Di Easypanel traefik masuk ke port container; publish ini untuk tes lokal.
+    ports:
+      - "8090:8090"
+    environment:
+      HOST: "0.0.0.0"          # wajib 0.0.0.0 di dalam container
+      PORT: "8090"
+      # Kalau kosong, app membuat password acak dan menyimpannya di data/admin_password.txt.
+      # Isi di panel (jangan commit ke git) supaya password admin stabil.
+      SI_SECRET_PASSWORD: "${SI_SECRET_PASSWORD:-}"
+      UKITA_ADMIN_EMAIL: "${UKITA_ADMIN_EMAIL:-admin@undangankita.local}"
+    volumes:
+      # Data yang harus selamat saat restart/redeploy.
+      - undangan_data:/app/data          # undangan.db, admin_password.txt
+      - undangan_uploads:/app/uploads    # foto, musik, bukti bayar
+      - undangan_backups:/app/backups    # backup harian otomatis dari app
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8090/healthz', timeout=3).status==200 else 1)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+volumes:
+  undangan_data:
+  undangan_uploads:
+  undangan_backups:

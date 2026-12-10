@@ -1,0 +1,25 @@
+# Data user & rahasia — JANGAN pernah masuk git
+data/
+backups/
+uploads/
+.env
+*.db
+*.db-wal
+*.db-shm
+*password*
+*.log
+*.pid
+pratinjau/
+
+# Sampah kerja & Python
+.scratch-*
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

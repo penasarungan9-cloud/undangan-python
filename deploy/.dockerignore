@@ -1,0 +1,25 @@
+# Yang TIDAK boleh masuk image: data user, password, log, dan sampah kerja.
+data/
+backups/
+uploads/
+pratinjau/
+tests/
+tools/
+deploy/
+.env
+
+# Log & file sementara
+*.log
+*.pid
+.scratch-*
+*.db-wal
+*.db-shm
+
+# Dokumen panduan tidak perlu ikut image
+*.md
+
+# Sisa Python / git
+__pycache__/
+*.pyc
+.git/
+.gitignore
