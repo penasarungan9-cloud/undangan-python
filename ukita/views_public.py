@@ -356,3 +356,42 @@ def rsvp_post(req):
 
 def logout_noop(req):
     return redirect("/")
+
+    # --------------------------------------------------------------------------
+# HALAMAN PREVIEW TEMPLATE (Live Preview)
+# --------------------------------------------------------------------------
+def preview_template(req):
+    code = req.params.get("code")
+    meta = invite.get_meta(code)
+    if not meta:
+        raise Abort("Template tidak ditemukan.", 404)
+        
+    # Data dummy agar tampilan penuh
+    dummy_data = {
+        "name_a": "Budi", "name_b": "Ani",
+        "name_a_full": "Budi Santoso, S.T.", "name_b_full": "Ani Lestari, S.Pd.",
+        "name_a_parents": "Bapak H. Suhendar & Ibu Hj. Aminah",
+        "name_b_parents": "Bapak Dr. H. Mulyadi & Ibu Ratna",
+        "event_dt": "2026-12-12T11:00", "event_place": "Grand Ballroom Hotel Mulia, Jakarta",
+        "akad_dt": "2026-12-10T08:00", "akad_place": "Masjid Istiqlal, Jakarta",
+        "maps_link": "", 
+        "quote_text": "Dan di antara tanda-tanda kebesaran-Nya...",
+        "cover_kicker": "The Wedding Of"
+    }
+    
+    inv_ctx = {"id": 0, "slug": "preview", "user_id": 0, "template_code": code, "status": "active", "_csrf": "dummy", "_to": "Tamu Undangan"}
+    settings = db.get_settings(req.conn)
+    
+    # Render template
+    page = invite.render_invitation(inv_ctx, dummy_data, meta, None, settings, [], "Tamu Undangan")
+    
+    # Tombol Melayang "Gunakan"
+    floating_btn = f"""
+    <div style="position:fixed; bottom:20px; left:50%; transform:translateX(-50%); z-index:9999;">
+        <a href="/register" style="background:#1a1a1a; color:white; padding:12px 24px; text-decoration:none; border-radius:8px; font-family:sans-serif; font-weight:bold; box-shadow:0 4px 12px rgba(0,0,0,0.3);">
+            Gunakan Template Ini
+        </a>
+    </div>
+    """
+    page = page.replace("</body>", floating_btn + "</body>")
+    return html(page)
