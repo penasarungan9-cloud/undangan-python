@@ -91,6 +91,9 @@ def build_router():
 
     r.add_re("GET", r"/u/(?P<slug>[a-z0-9-]{2,63})", p.invitation_view)
     r.add_re("POST", r"/u/(?P<slug>[a-z0-9-]{2,63})/rsvp", web.no_csrf(p.rsvp_post))
+    r.add_re("GET", r"/u/(?P<slug>[a-z0-9-]{2,63})", p.invitation_view)
+    r.add_re("POST", r"/u/(?P<slug>[a-z0-9-]{2,63})/rsvp", web.no_csrf(p.rsvp_post))
+    r.add_re("GET", r"/preview/(?P<code>[a-z0-9-]+)", p.preview_template)   # ← TAMBAH DI SINI
 
     r.add("GET", "/dashboard", u.dashboard)
     r.add("GET", "/dashboard/new", u.new_get)
